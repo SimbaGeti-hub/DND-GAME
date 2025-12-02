@@ -5,6 +5,7 @@ This module handles the game flow, character creation, and combat encounters.
 
 from dndgame.character import Character
 from dndgame.combat import Combat
+from dndgame.enemy import create_goblin
 from dndgame.utils import get_valid_choice, get_non_empty_string
 
 
@@ -50,55 +51,10 @@ def create_character() -> Character:
     character.roll_stats()
     character.apply_racial_bonuses()
     
-    print(f"\n{character.name} the {character.race.name} has been created!")
-    print(f"HP: {character.hp}/{character.max_hp}")
-    print("Stats:", character.stats)
+    print(f"\n{character}")
+    print(f"Stats: {character.stats}")
     
     return character
-
-
-def simple_combat(player: Character, enemy: Character) -> bool:
-    """Run a simple combat encounter.
-    
-    Args:
-        player: The player character.
-        enemy: The enemy to fight.
-    
-    Returns:
-        True if the player won, False if the player was defeated.
-    """
-    print(f"\n{'='*50}")
-    print(f"COMBAT: {player.name} vs {enemy.name}")
-    print(f"{'='*50}\n")
-    
-    combat = Combat(player, enemy)
-    combat.roll_initiative()
-    
-    print(f"Initiative order: {', '.join([c.name for c in combat.initiative_order])}\n")
-    
-    round_num = 1
-    while player.hp > 0 and enemy.hp > 0:
-        print(f"--- Round {round_num} ---")
-        
-        # Player attacks
-        print(f"{player.name} attacks!")
-        damage = combat.attack(player, enemy)
-        if damage > 0:
-            print(f"Hit! {enemy.name} takes {damage} damage. ({enemy.hp} HP remaining)")
-        else:
-            print(f"Miss!")
-        
-        if enemy.hp <= 0:
-            print(f"\n{enemy.name} has been defeated!")
-            break
-        
-        print()
-        round_num += 1
-    
-    if player.hp <= 0:
-        print(f"\n{player.name} has been defeated!")
-        return False
-    return True
 
 
 def main() -> None:
@@ -106,23 +62,22 @@ def main() -> None:
     print("Welcome to D&D Adventure!")
     print("="*50)
     
+    # Create player character
     player = create_character()
     
-    # Create a goblin enemy (temporary workaround using "human" race)
-    # TODO: Replace with proper Enemy class later
-    goblin = Character("Goblin", "human", base_hp=7)
-    goblin.stats = {"STR": 8, "DEX": 14, "CON": 10, "INT": 10, "WIS": 8, "CHA": 8}
-    goblin.hp = 7
-    goblin.max_hp = 7
-    goblin.armor_class = 15
+    # Create goblin enemy using the factory function
+    goblin = create_goblin()
     
-    # Run combat
-    victory = simple_combat(player, goblin)
+    # Run combat using the Combat class
+    combat = Combat(player, goblin)
+    winner = combat.run_combat()
     
-    if victory:
+    # Display result
+    if winner == player:
         print("\n🎉 Victory! You have defeated the goblin!")
     else:
         print("\n💀 Defeat! Better luck next time!")
+        print("The goblin has slain you!")
 
 
 if __name__ == "__main__":
