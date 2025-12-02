@@ -85,8 +85,9 @@ def main():
     
     player = create_character()
     
-    # Create a goblin enemy
-    goblin = Character("Goblin", "goblin", base_hp=7)
+    # Create a goblin enemy (temporarily using "human" race)
+    # TODO: Replace with proper Enemy class later
+    goblin = Character("Goblin", "human", base_hp=7)
     goblin.stats = {"STR": 8, "DEX": 14, "CON": 10, "INT": 10, "WIS": 8, "CHA": 8}
     goblin.hp = 7
     goblin.max_hp = 7
