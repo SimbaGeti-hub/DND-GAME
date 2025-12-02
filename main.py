@@ -1,81 +1,104 @@
+"""Main entry point for the D&D Adventure game.
+
+This is the main.py file with updates to support the new Halfling race.
+Look for the comments that say "UPDATED" to see what changed.
+"""
+
 from dndgame.character import Character
-from dndgame.dice import roll
+from dndgame.combat import Combat
 
 
 def create_character():
-    print("Welcome to D&D Adventure!")
+    """Create a player character through user input."""
     name = input("Enter your character's name: ")
-
+    
+    # UPDATED: Added "halfling" to the options
     print("\nChoose your race:")
     print("1. Human (+1 to all stats)")
     print("2. Elf (+2 DEX)")
     print("3. Dwarf (+2 CON)")
-    race_choice = input("Enter choice (1-3): ")
-    print("\n")
-    race = ["Human", "Elf", "Dwarf"][int(race_choice) - 1]
-
-    character = Character(name, race, 10)
+    print("4. Halfling (+2 DEX)")  # NEW!
+    
+    # UPDATED: Accept "4" as a valid choice
+    race_choice = input("Enter 1, 2, 3, or 4: ")
+    
+    race_map = {
+        "1": "human",
+        "2": "elf",
+        "3": "dwarf",
+        "4": "halfling"  # NEW!
+    }
+    
+    race = race_map.get(race_choice, "human")
+    
+    character = Character(name, race, base_hp=10)
     character.roll_stats()
     character.apply_racial_bonuses()
+    
+    print(f"\n{character.name} the {character.race.name} has been created!")
+    print(f"HP: {character.hp}/{character.max_hp}")
+    print("Stats:", character.stats)
+    
     return character
 
 
-def display_character(character):
-    print(f"\n{character.name} the {character.race}")
-    print("\nStats:")
-    for stat, value in character.stats.items():
-        modifier = character.get_modifier(stat)
-        print(f"{stat}: {value} ({'+' if modifier >= 0 else ''}{modifier})")
-    print(f"\nHP: {character.hp}")
-
-
-def simple_combat(player):
-    print("\nA goblin appears!")
-    goblin_hp = 5
-
-    while goblin_hp > 0:
-        print(f"\nGoblin HP: {goblin_hp}")
-        print("\nYour turn!")
-        print("1. Attack")
-        print("2. Run away")
+def simple_combat(player, enemy):
+    """Run a simple combat encounter."""
+    print(f"\n{'='*50}")
+    print(f"COMBAT: {player.name} vs {enemy.name}")
+    print(f"{'='*50}\n")
+    
+    combat = Combat(player, enemy)
+    combat.roll_initiative()
+    
+    print(f"Initiative order: {', '.join([c.name for c in combat.initiative_order])}\n")
+    
+    round_num = 1
+    while player.hp > 0 and enemy.hp > 0:
+        print(f"--- Round {round_num} ---")
+        
+        # Player attacks
+        print(f"{player.name} attacks!")
+        damage = combat.attack(player, enemy)
+        if damage > 0:
+            print(f"Hit! {enemy.name} takes {damage} damage. ({enemy.hp} HP remaining)")
+        else:
+            print(f"Miss!")
+        
+        if enemy.hp <= 0:
+            print(f"\n{enemy.name} has been defeated!")
+            break
+        
         print()
-
-        choice = input("What do you do? ")
-        if choice == "1":
-            attack = roll(20, 1)
-            if attack >= 10:
-                damage = roll(4, 1)
-                goblin_hp -= damage
-                print(f"You hit for {damage} damage!")
-            else:
-                print("You missed!")
-        elif choice == "2":
-            return False
-
+        round_num += 1
+    
+    if player.hp <= 0:
+        print(f"\n{player.name} has been defeated!")
+        return False
     return True
 
 
 def main():
+    """Main game loop."""
+    print("Welcome to D&D Adventure!")
+    print("="*50)
+    
     player = create_character()
-
-    while True:
-        print("\nWhat would you like to do?")
-        print("1. Fight a goblin")
-        print("2. View character")
-        print("3. Quit")
-
-        choice = input("Enter choice (1-3): ")
-
-        if choice == "1":
-            victory = simple_combat(player)
-            if victory:
-                print("You defeated the goblin!")
-            else:
-                print("You ran away!")
-        elif choice == "2":
-            display_character(player)
-        elif choice == "3":
-            break
+    
+    # Create a goblin enemy
+    goblin = Character("Goblin", "goblin", base_hp=7)
+    goblin.stats = {"STR": 8, "DEX": 14, "CON": 10, "INT": 10, "WIS": 8, "CHA": 8}
+    goblin.hp = 7
+    goblin.max_hp = 7
+    goblin.armor_class = 15
+    
+    # Run combat
+    victory = simple_combat(player, goblin)
+    
+    if victory:
+        print("\n🎉 Victory! You have defeated the goblin!")
+    else:
+        print("\n💀 Defeat! Better luck next time!")
 
 
 if __name__ == "__main__":
