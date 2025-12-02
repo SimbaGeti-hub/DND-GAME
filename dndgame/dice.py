@@ -2,6 +2,8 @@
 
 This module provides functions for rolling dice with various mechanics
 including standard rolls, advantage, and disadvantage.
+
+Updated to use functional programming approaches with list comprehensions.
 """
 
 import random
@@ -9,6 +11,8 @@ import random
 
 def roll(dice_type: int, number_of_dice: int) -> int:
     """Roll dice and return the sum of all rolls.
+    
+    Uses list comprehension for a more functional approach.
     
     Args:
         dice_type: The type of dice to roll (e.g., 6 for d6, 20 for d20).
@@ -22,12 +26,9 @@ def roll(dice_type: int, number_of_dice: int) -> int:
         Rolling 3d6: [4, 2, 5] = 11
         11
     """
-    rolls: list[int] = []
-    total: int = 0
-    for _ in range(number_of_dice):
-        roll_result: int = random.randint(1, dice_type)
-        rolls.append(roll_result)
-        total += roll_result
+    # Functional approach: list comprehension instead of loop
+    rolls: list[int] = [random.randint(1, dice_type) for _ in range(number_of_dice)]
+    total: int = sum(rolls)
     print(f"Rolling {number_of_dice}d{dice_type}: {rolls} = {total}")
     return total
 
@@ -50,9 +51,9 @@ def roll_with_advantage(dice_type: int) -> int:
         Rolling 1d20: [8] = 8
         15
     """
-    roll1: int = roll(dice_type, 1)
-    roll2: int = roll(dice_type, 1)
-    return max(roll1, roll2)
+    # Functional approach: use max with list comprehension
+    rolls: list[int] = [roll(dice_type, 1) for _ in range(2)]
+    return max(rolls)
 
 
 def roll_with_disadvantage(dice_type: int) -> int:
@@ -73,6 +74,6 @@ def roll_with_disadvantage(dice_type: int) -> int:
         Rolling 1d20: [8] = 8
         8
     """
-    roll1: int = roll(dice_type, 1)
-    roll2: int = roll(dice_type, 1)
-    return min(roll1, roll2)
+    # Functional approach: use min with list comprehension
+    rolls: list[int] = [roll(dice_type, 1) for _ in range(2)]
+    return min(rolls)
