@@ -6,10 +6,13 @@ racial bonuses, and character attributes.
 
 from dndgame.dice import roll
 from dndgame.race import Race, create_race
+from dndgame.entity import Entity
 
 
-class Character:
+class Character(Entity):
     """Represents a player character in the D&D game.
+    
+    Characters are entities with additional features like races and stat rolling.
     
     Attributes:
         name: The character's name.
@@ -37,34 +40,9 @@ class Character:
             race: The character's race name (e.g., "Human", "Elf", "Dwarf").
             base_hp: Base hit points before modifiers.
         """
-        self.name: str = name
-        self.race: Race = create_race(race)  # Now a Race object!
-        self.stats: dict[str, int] = {}
+        super().__init__(name)
+        self.race: Race = create_race(race)
         self.base_hp: int = base_hp
-        self.hp: int = 0
-        self.max_hp: int = 0
-        self.level: int = 1
-        self.armor_class: int = 10
-
-    def get_modifier(self, stat: str) -> int:
-        """Calculate ability modifier from a stat value.
-        
-        In D&D, ability modifiers are calculated as (stat - 10) // 2.
-        For example, a stat of 16 gives a modifier of +3.
-        
-        Args:
-            stat: The stat name (e.g., "STR", "DEX", "CON").
-        
-        Returns:
-            The ability modifier for the given stat.
-        
-        Examples:
-            >>> char = Character("Test", "Human", 10)
-            >>> char.stats["STR"] = 16
-            >>> char.get_modifier("STR")
-            3
-        """
-        return (self.stats[stat] - 10) // 2
 
     def roll_stats(self) -> None:
         """Roll stats for the character.
@@ -89,9 +67,30 @@ class Character:
         
         Uses the race object to get bonuses. This is much cleaner
         than the old if/elif chain and makes adding new races trivial!
+        
+        Also recalculates max HP in case CON changed.
         """
         bonuses = self.race.get_stat_bonuses()
         for stat, bonus in bonuses.items():
             if stat in self.stats:
                 self.stats[stat] += bonus
                 print(f"{self.race.name} racial bonus: +{bonus} {stat}")
+        
+        # Recalculate HP in case CON bonus changed it
+        self.max_hp = self.base_hp + self.get_modifier("CON")
+        self.hp = self.max_hp
+    
+    def __str__(self) -> str:
+        """Return a string representation of the character.
+        
+        Returns:
+            String showing name, race, HP, and level.
+        
+        Examples:
+            >>> char = Character("Thorin", "Dwarf", 10)
+            >>> char.hp = 12
+            >>> char.max_hp = 12
+            >>> print(char)
+            Thorin the Dwarf (Level 1, HP: 12/12)
+        """
+        return f"{self.name} the {self.race.name} (Level {self.level}, HP: {self.hp}/{self.max_hp})"
